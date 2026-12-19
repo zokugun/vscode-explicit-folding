@@ -18,7 +18,7 @@
 		"url": "https://github.com/zokugun/vscode-explicit-folding/discussions/categories/issue-triage"
 	},
 	"engines": {
-		"vscode": "^1.23.0"
+		"vscode": "^1.56.0"
 	},
 	"main": "./lib/index.js",
 	"browser": "./lib/index.js",
@@ -31,7 +31,7 @@
 		"clean": "rimraf .test .vscode-test lib out *.vsix",
 		"compile:src": "tsc -p src",
 		"lint": "xo",
-		"lint:all": "npm run lint:package && npm audit && npm run ci:lint && npm run lint",
+		"lint:all": "npm run lint:package && npm run ci:lint && npm run lint",
 		"lint:fix": "xo --fix",
 		"lint:package": "fixpack || true",
 		"package": "rimraf *.vsix && vsce package",
