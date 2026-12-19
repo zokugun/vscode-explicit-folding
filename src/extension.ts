@@ -21,6 +21,7 @@ const $hub = new FoldingHub(setupProviders);
 
 let $rules: Record<string, api.Rule[]> = {};
 let $useWildcard: Boolean = false;
+let $wilcardRuleCount = 0;
 
 class MainProvider implements vscode.FoldingRangeProvider {
 	private providers: Record<string, boolean> = {};
@@ -168,6 +169,10 @@ async function buildRules() { // {{{
 
 	$useWildcard = Boolean(globalRules['*']);
 
+	if($useWildcard) {
+		$wilcardRuleCount = Array.isArray(globalRules['*']) ? globalRules['*'].length : 1;
+	}
+
 	for(const language of Object.keys($rules).filter((lang) => !languages.includes(lang))) {
 		$rules[language] = buildDependencies(language, $rules[language], [], dependencies);
 	}
@@ -267,7 +272,7 @@ function setupProvidersWithProxy(): void { // {{{
 
 		if(wildcardExclusions.length > 0) {
 			for(const language in $rules) {
-				if(!wildcardExclusions.includes(language)) {
+				if($rules[language]?.length > $wilcardRuleCount && !wildcardExclusions.includes(language)) {
 					for(const scheme of SCHEMES) {
 						const disposable = vscode.languages.registerFoldingRangeProvider({ language, scheme }, provider);
 
@@ -286,7 +291,7 @@ function setupProvidersWithProxy(): void { // {{{
 	}
 	else {
 		for(const language in $rules) {
-			if($rules[language]) {
+			if($rules[language]?.length > 0) {
 				for(const scheme of SCHEMES) {
 					const disposable = vscode.languages.registerFoldingRangeProvider({ language, scheme }, provider);
 
@@ -305,7 +310,7 @@ function setupProvidersWithoutProxy(): void { // {{{
 
 	void vscode.languages.getLanguages().then((languages) => {
 		for(const language of languages) {
-			if(!wildcardExclusions.includes(language)) {
+			if($rules[language]?.length > $wilcardRuleCount && !wildcardExclusions.includes(language)) {
 				const config = vscode.workspace.getConfiguration(CONFIG_KEY, { languageId: language });
 				const mainProvider = buildProvider(language);
 
